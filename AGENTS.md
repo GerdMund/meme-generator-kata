@@ -45,3 +45,23 @@ Läuft auf <http://127.0.0.1:8000>. Umgebungsvariablen: `MEME_PORT`, `MEME_HOST`
 - Jeder pytest-Lauf leert zuerst sein Ausgabeverzeichnis (`--output`, Standard `test-results/`), auch `uv run pytest`. Videos deshalb immer mit `--output videos` aufnehmen, sonst löscht der nächste Testlauf sie.
 - Die Fixture `base_url` in `e2e/conftest.py` startet den Server. In Browser-Tests öffnet `page.goto("/")` deshalb diesen Server.
 - Browser-Tests und Videos haben 800 × 1000 px (`VIEWPORT` in `e2e/conftest.py`): Formular und ein quadratisches Meme passen ohne Scrollen ins Bild.
+
+## Arbeitsweise für Tickets (Agenten)
+
+Jedes Ticket läuft nach demselben Ablauf. Der Mensch hat zwei Gates: Szenarien freigeben und PR reviewen. Dazwischen arbeitest du selbständig.
+
+1. Issue lesen: `gh issue view <n> -R BoP-haeger/meme-generator-kata` (oder im Browser). Branch `feature/F<n>-<kurz>` von `main`.
+2. `docs/tickets/F<n>.md` anlegen (Vorlage: `docs/tickets/_vorlage.md`): je Akzeptanzkriterium und je Prüffall mindestens ein Szenario mit ID (`S1`, `S2`, …), erwartetem Ergebnis und geplantem Test. Annahmen und Auslegungen dort ausdrücklich notieren.
+3. **Gate 1:** Szenarien dem Menschen vorlegen und auf Freigabe warten. Kommentare einarbeiten, Datei aktualisieren.
+4. TDD: je Szenario zuerst ein roter Test, dann Code. Logik als Unit-Test in `tests/`, Verhalten über HTTP und in der Seite als E2E-Test in `e2e/`. Testnamen oder Docstrings nennen die Szenario-ID.
+5. Definition of Done, alles muss grün sein:
+   - `uv run pytest`, `uv run pytest e2e`
+   - `uv run ruff check .`, `uv run ruff format --check .`, `uv run pyright`
+   - jedes Szenario in `docs/tickets/F<n>.md` hat einen grünen Test (Spalte „Test“ ausgefüllt)
+   - Nach 3 erfolglosen Anläufen auf dieselbe rote Prüfung: aufhören, Befund in `F<n>.md` unter „Offene Punkte“ schreiben und den Menschen fragen.
+6. Nachweise für den Review erzeugen (Bilder der Prüffälle, E2E-Video) nach `docs/tickets/F<n>/`, commit, push, PR gegen `main` des Forks. PR-Beschreibung: Tabelle Szenario → Test → Nachweis, Annahmen, Risiken.
+7. **Gate 2:** Kommentare im PR einzeln abarbeiten, im PR beantworten, Szenarien und Tests mitziehen, zurück zu Schritt 4.
+
+`docs/tickets/F<n>.md` ist das Gedächtnis des Tickets: Ein neuer Agent ohne Vorwissen muss damit weitermachen können. Status dort immer aktuell halten.
+
+Hinweis Umgebung: Ist das zur Playwright-Version passende Chromium nicht installierbar, läuft E2E auch mit installiertem Chrome: `uv run pytest e2e --browser-channel chrome`.
