@@ -1,6 +1,6 @@
 from PIL import Image, ImageChops
 
-from meme_generator.fitting import Fit, fit_caption, initial_font_size
+from meme_generator.fitting import Fit, fit_caption, initial_font_size, line_box
 from meme_generator.rendering import render_caption
 
 
@@ -72,7 +72,8 @@ def assert_block_drawn_completely(
 ) -> tuple[int, int, int, int]:
     """The ink of a block has the size the fit promised: no line lost, cut or stacked (F3 S6).
 
-    `count_lines` also counts separate ink bands; only reliable for texts without umlauts and
+    `count_lines` also checks line by line (number of lines, width of each line), so a missing
+    or shortened word in any line is caught. Only reliable for texts without umlauts and
     descenders, where neighbouring lines do not touch.
     """
     left, top, right, bottom = _ink(source, meme, *band)
@@ -87,10 +88,20 @@ def assert_block_drawn_completely(
     )
     if not count_lines:
         return left, top, right, bottom
-    rows = ImageChops.difference(source, meme).crop((0, top, source.width, bottom)).convert("L")
-    inked = [rows.crop((0, y, rows.width, y + 1)).getbbox() is not None for y in range(rows.height)]
-    bands = sum(1 for i, ink in enumerate(inked) if ink and (i == 0 or not inked[i - 1]))
-    assert bands == len(fit.lines), f"{bands} ink bands for {len(fit.lines)} lines {context}"
+    diff = ImageChops.difference(source, meme).crop((0, top, source.width, bottom)).convert("L")
+    inked = [diff.crop((0, y, diff.width, y + 1)).getbbox() is not None for y in range(diff.height)]
+    starts = [i for i, ink in enumerate(inked) if ink and (i == 0 or not inked[i - 1])]
+    ends = [
+        i + 1 for i, ink in enumerate(inked) if ink and (i + 1 == len(inked) or not inked[i + 1])
+    ]
+    assert len(starts) == len(fit.lines), f"{len(starts)} ink bands for {len(fit.lines)} lines"
+    for line, start, end in zip(fit.lines, starts, ends, strict=True):
+        line_ink = diff.crop((0, start, diff.width, end)).getbbox()
+        assert line_ink is not None
+        l_left, _, l_right, _ = line_box(line, fit.font_size)
+        assert abs((line_ink[2] - line_ink[0]) - (l_right - l_left)) <= tolerance, (
+            f"line {line!r}: ink {line_ink[2] - line_ink[0]} != {l_right - l_left} {context}"
+        )
     return left, top, right, bottom
 
 
