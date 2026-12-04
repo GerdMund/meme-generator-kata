@@ -4,7 +4,7 @@ import os
 import random
 import string
 
-from PIL import Image, ImageChops
+from PIL import Image
 
 from meme_generator.fitting import (
     CaptionTooLong,
@@ -44,22 +44,29 @@ def test_s6_random_texts_fit_or_are_rejected_never_cut() -> None:
         assert " ".join(fit.lines) == " ".join(text.upper().split()), context
 
 
-def test_s6_random_rendered_ink_stays_inside_bounds() -> None:
+def test_s6_random_rendered_blocks_are_complete_and_inside_bounds() -> None:
+    """Top and Bottom, random texts: every line drawn in full, inside 90 % and its quarter."""
+    from test_rendering import assert_block_drawn_completely
+
     rng = random.Random(SEED + 1)
     checked = 0
     while checked < 25:
-        text = random_text(rng)
+        top_text, bottom_text = random_text(rng), random_text(rng)
         w, h = rng.choice(SIZES)
         source = Image.new("RGB", (w, h), (60, 120, 160))
         try:
-            meme = render_caption(source, text, None)
+            meme = render_caption(source, top_text, bottom_text)
         except CaptionPartTooLong:
             continue
-        box = ImageChops.difference(source, meme).getbbox()
-        assert box is not None
-        left, top, right, bottom = box
-        context = f"seed={SEED + 1} size={w}x{h} text={text!r} box={box}"
-        assert right - left <= max_line_width(w) + 1, context
-        assert bottom <= h * 0.25 + max(4, h // 40) + 1, context
-        assert top >= 0, context
+        margin = max(4, h // 40)
+        context = f"seed={SEED + 1} size={w}x{h} top={top_text!r} bottom={bottom_text!r}"
+        top_fit, bottom_fit = fit_caption(top_text, w, h), fit_caption(bottom_text, w, h)
+        left, top, right, _ = assert_block_drawn_completely(
+            source, meme, top_fit, (0, h // 2), context, count_lines=False
+        )
+        assert right - left <= max_line_width(w) + 1 and abs(top - margin) <= 2, context
+        left, _, right, bottom = assert_block_drawn_completely(
+            source, meme, bottom_fit, (h // 2, h), context, count_lines=False
+        )
+        assert right - left <= max_line_width(w) + 1 and abs(bottom - (h - margin)) <= 2, context
         checked += 1
