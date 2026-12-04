@@ -54,7 +54,8 @@ Gilt für jedes Ticket. Rollen: **Mensch** (Gerd), **Implementierer** (du), **Pr
 
 1. **Ticket lesen.** Issue (`gh issue view <n> -R BoP-haeger/meme-generator-kata` oder Browser) und diese Datei. Branch `feature/F<n>-<kurz>` von `main`.
 2. **Szenarien schreiben** in `docs/tickets/F<n>.md` (Vorlage `docs/tickets/_vorlage.md`): je Akzeptanzkriterium und Prüffall mindestens ein Szenario mit ID, erwartetem Ergebnis, geplantem Test. Annahmen und Auslegungen ausdrücklich notieren.
-3. **Gate 1 (Mensch):** Szenarien vorlegen. Dabei die eigenen Beispieltexte zeigen und fragen, ob der Mensch eigene Testtexte ergänzen will. Erst nach Freigabe weiter.
+   Dazu einen **kurzen Umsetzungsplan** (höchstens eine Bildschirmseite) im selben Dokument: welche Dateien sich ändern, Lösungsansatz, Änderungen an API/Oberfläche, Teststrategie, geplante Refactorings, Risiken, Aufwandsschätzung.
+3. **Gate 1 (Mensch):** Szenarien und Umsetzungsplan vorlegen. Dabei die eigenen Beispieltexte zeigen und fragen, ob der Mensch eigene Testtexte ergänzen will. Erst nach Freigabe weiter.
 4. **Umsetzen mit TDD:** je Szenario zuerst ein roter Test, dann Code. Logik als Unit-Test in `tests/`, Verhalten über HTTP und Seite als E2E-Test in `e2e/`. Testnamen oder Docstrings nennen die Szenario-ID.
 5. **Definition of Done** (alles grün):
    - `uv run pytest`, `uv run pytest e2e`, `uv run ruff check .`, `uv run ruff format --check .`, `uv run pyright`
@@ -71,8 +72,10 @@ Gilt für jedes Ticket. Rollen: **Mensch** (Gerd), **Implementierer** (du), **Pr
 - **Anhalten und fragen**, statt weiterzumachen, wenn
   - dieselbe Prüfung nach 3 Anläufen rot bleibt,
   - ein Akzeptanzkriterium nur über eine neue Annahme erfüllbar ist, die nicht in Gate 1 freigegeben wurde,
+  - die Umsetzung wesentlich vom freigegebenen Plan abweichen müsste (andere Dateien/Schnittstellen, anderer Ansatz),
   - ein bestehender Test gelöscht, gelockert oder umgeschrieben werden müsste.
   Befund vorher in `F<n>.md` unter „Offene Punkte“ schreiben.
+- **Prozess-Protokoll:** Jede Abweichung vom Ablauf (Reparatur des Prozesses) mit Grund in `F<n>.md` unter „Protokoll“ notieren.
 - **Gedächtnis:** `docs/tickets/F<n>.md` hält Status, Szenarien, Annahmen, offene Punkte. Ein neuer Agent ohne Vorwissen muss damit weitermachen können. Nach jedem Schritt aktualisieren.
 - **Commits:** klein, Nachricht sagt was und welches Szenario. Zeilenenden wie im Repo (Windows-Checkout: `git -c core.autocrlf=true`).
 

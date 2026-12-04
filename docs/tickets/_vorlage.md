@@ -8,6 +8,10 @@ Status: Szenarien in Arbeit | Szenarien freigegeben | in Umsetzung | PR offen | 
 | ID | Kriterium / Prüffall | Gegeben / Wenn | Dann | Test |
 | -- | -------------------- | -------------- | ---- | ---- |
 
+## Umsetzungsplan
+
 ## Annahmen und Auslegungen
 
 ## Offene Punkte
+
+## Protokoll
