@@ -28,12 +28,18 @@ Setzt [Issue #3](https://github.com/BoP-haeger/meme-generator-kata/issues/3) um.
 
 ## Definition of Done
 
-`uv run pytest` 24 grün · `uv run pytest e2e` 5 grün · `ruff check` · `ruff format --check` · `pyright` (strict) ohne Befund.
+`uv run pytest` 26 grün · `uv run pytest e2e` 5 grün · `ruff check` · `ruff format --check` · `pyright` (strict) ohne Befund.
 Zufallsprüfung: Bei jedem Testlauf kommt ein neuer Seed zum Einsatz, die Nachweisbilder nutzen den Seed 951768.
 
 ## Befund Prüf-Agent
 
-_PRUEF_BEFUND_
+Drei Runden, jeweils frischer Agent ohne Kontext des Implementierers. Er hat die Definition of Done selbst ausgeführt und Fehler absichtlich in eine Kopie eingebaut (Mutationen).
+
+| Runde | Befund | Folge |
+| --- | --- | --- |
+| 1 | **Lücke:** Die Render-Tests prüften nur Obergrenzen. 5 eingebaute Fehler blieben grün: Zeilen fehlen, Zeilen gekürzt, Zeilen übereinander, Top und Bottom gemeinsam eingepasst, Bottom aus dem Bild geschoben. | Die Tests vergleichen jetzt die gezeichnete Tinte mit dem berechneten Block. Alle 5 Fehler sind rot. |
+| 2 | **Lücke:** 15 von 17 Fehlern rot. Ein fehlendes Wort in einer Zeile, die nicht die breiteste ist, fing nur der Zufallstest, und das nicht zuverlässig. | Der feste Test prüft jetzt jede Zeile einzeln. |
+| 3 | **Abnahmereif.** DoD grün, alle 6 neuen Fehler rot, kein Test abgeschwächt. | Bleibender Zweifel, für die Kriterien nicht kritisch: Ersetzter Text mit gleicher Breite fällt nicht auf. Läuft die Verkleinerung in größeren Schritten, merkt `test_s3` das nicht. |
 
 ## Abweichungen vom Prozess (siehe Protokoll in F3.md)
 
