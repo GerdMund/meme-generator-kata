@@ -10,8 +10,9 @@ Der Dienst ist über einen ersten Stand nie hinausgekommen. Was er heute kann, s
 
 - Seite unter `/`: JPEG hochladen, Top text, Bottom text oder beides eingeben, „Create meme“. Die Seite zeigt das Meme oder die Fehlermeldung der API.
 - API: `POST /memes` mit `multipart/form-data` (`image`, `top_text`, `bottom_text`), Antwort ist das Meme als JPEG. Swagger UI unter `/docs`.
-- Fehler kommen als JSON `{"error": "…", "message": "…"}`: ohne Text 400, Bild kein JPEG oder nicht lesbar 415.
-- Top text steht am oberen, Bottom text am unteren Rand, in fester Schriftgröße (1/10 der Bildhöhe) und ohne automatischen Umbruch.
+- Fehler kommen als JSON `{"error": "…", "message": "…"}`: ohne Text 400, Bild kein JPEG oder nicht lesbar 415, Text passt nicht aufs Bild 422.
+- Top text steht am oberen, Bottom text am unteren Rand. Beide werden unabhängig eingepasst: Start bei 1/10 der Bildhöhe, Umbruch an Wortgrenzen auf 90 % der Bildbreite, kleinere Schrift, solange der Block höher als 1/4 des Bilds ist, bis höchstens 1/30 der Bildhöhe (mindestens 14 px).
+- Passt ein Text auch dann nicht, antwortet die API mit 422 `caption_too_long`, die Seite zeigt die Meldung. Text wird nie abgeschnitten.
 
 ## Aufsetzen
 
