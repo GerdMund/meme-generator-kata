@@ -1,0 +1,42 @@
+---
+title: "Workflow v1 – Gerd Mund – Ticket mit Prio 1 umsetzen (Meme-Generator)"
+---
+flowchart TD
+    subgraph LEG[Legende]
+        direction LR
+        L1([Du / Mensch]):::human
+        L2[Implementierer-Agent]:::agent
+        L5[Prüf-Agent<br/>frischer Kontext]:::review
+        L3[(Kontext-Datei im Repo)]:::ctx
+        L4{{automatische Prüfung}}:::check
+    end
+
+    P0[(AGENTS.md<br/>Ablauf · Regeln · Stopp-Regeln<br/>Definition of Done)]:::ctx
+    START([Prompt: „Setze Issue #3 um,<br/>Arbeitsweise siehe AGENTS.md“]):::human
+
+    START --> A1[Liest AGENTS.md + Issue<br/>legt Branch feature/F3-… an]:::agent
+    P0 -. Kontext .-> A1
+    A1 --> A2[Schreibt Szenarien je Kriterium/Prüffall<br/>+ Umsetzungsplan: Dateien · Ansatz · Tests · Risiken<br/>+ Annahmen + eigene Beispieltexte]:::agent
+    A2 --> T1[(docs/tickets/F3.md<br/>Gedächtnis: Status · Szenarien<br/>Annahmen · offene Punkte)]:::ctx
+    T1 --> G1{Gate 1:<br/>Szenarien + Plan + Annahmen ok?<br/>eigene Testtexte ergänzen?}:::human
+    G1 -- "nein: Kommentar" --> A2
+    G1 -- "ja (+ ggf. Texte)" --> A3[TDD: je Szenario Test rot → grün<br/>Refactoring nur in eigenen Commits]:::agent
+    A3 --> C1{{Definition of Done:<br/>pytest · e2e · ruff · pyright<br/>jedes Szenario mit grünem Test<br/>Zufallstexte + deine Texte erfüllen Kriterien}}:::check
+    C1 -- "rot (max. 3 Anläufe)" --> A3
+    C1 -- "Stopp: 3× rot · Kriterium unklar ·<br/>bestehender Test müsste geändert werden ·<br/>Abweichung vom Plan" --> ESC([Agent hält an,<br/>schreibt Befund in F3.md,<br/>fragt dich im Chat]):::human
+    ESC --> A3
+    C1 -- grün --> R1[Prüf-Agent: nur Issue + F3.md + Diff<br/>Kriterien abgedeckt? Tests aussagekräftig?<br/>Tests abgeschwächt?]:::review
+    R1 -- "Lücke gefunden" --> A3
+    R1 -- ok --> A4[Nachweise: Bilder Prüffälle + Zufalls-/Nutzertexte,<br/>E2E-Video · PR-Text mit Tabelle<br/>Kriterium → Test → Nachweis · commit]:::agent
+    A4 --> PR[(docs/tickets/F3-pr.md<br/>+ docs/tickets/F3/ Nachweise)]:::ctx
+    PR --> PUSH([push.ps1 + PR anlegen<br/>Agent pusht nie selbst]):::human
+    PUSH --> G2{Gate 2: Review des PR<br/>Tabelle · Bilder · Video<br/>Befund Prüf-Agent}:::human
+    G2 -- "passt nicht: Kommentar im PR" --> A5[Arbeitet jeden Kommentar einzeln ab,<br/>beantwortet ihn, zieht Szenarien/Tests mit]:::agent
+    A5 --> A3
+    G2 -- passt --> MERGE([Merge in main]):::human
+
+    classDef human fill:#a5d8ff,stroke:#1c4f80,color:#000
+    classDef agent fill:#ffd8a8,stroke:#8a4b00,color:#000
+    classDef review fill:#ffec99,stroke:#8a7000,color:#000
+    classDef ctx fill:#e9ecef,stroke:#555,color:#000
+    classDef check fill:#d3f9d8,stroke:#2b7a3b,color:#000
